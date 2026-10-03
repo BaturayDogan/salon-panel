@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-10-03T16:30:49.336Z",
+  "scope": "Anonymous read access only; no authenticated tenant-isolation or password recovery verification.",
+  "checks": [
+    {
+      "table": "organizations",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    },
+    {
+      "table": "locations",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    },
+    {
+      "table": "business_members",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    },
+    {
+      "table": "member_location_access",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    },
+    {
+      "table": "audit_logs",
+      "status": 401,
+      "code": "42501",
+      "passed": true
+    },
+    {
+      "schema": "private",
+      "status": 406,
+      "code": "PGRST106",
+      "passed": true
+    }
+  ]
+}
