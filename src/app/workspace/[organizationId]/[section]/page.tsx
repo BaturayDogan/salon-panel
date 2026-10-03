@@ -48,7 +48,7 @@ export default async function CatalogPage({params,searchParams}:{params:Promise<
    </section>
    {owner && <aside className="card catalog-editor" id="catalog-editor"><p className="eyebrow">{edit ? "KAYDI DÜZENLE" : "YENİ KAYIT"}</p><h2>{edit ? edit.name : service ? "Hizmet ekle" : "Çalışan ekle"}</h2>{locations.length ? <CatalogForm key={edit ? `${edit.id}-${edit.version}` : "new"} kind={section} organizationId={organizationId} locations={locations} item={edit} newId={randomUUID()}/> : <p className="form-info">Kayıt eklemek için aktif bir şube gerekiyor.</p>}</aside>}
   </div>
-  <p className="workspace-note">{owner ? "Kayıtları silmek yerine pasife alabilirsiniz. " : "Bu listeyi görüntüleme yetkiniz var. Değişiklikler için işletme sahibiyle görüşün. "}{service ? "Liste fiyatı, tahsil edilen ücret değildir. Çalışana özel hizmet atamaları ve randevu yönetimi sonraki aşamada açılacak." : "Çalışma saatleri ve randevu atamaları sonraki aşamada açılacak."}</p>
+  <p className="workspace-note">{owner ? "Kayıtları silmek yerine pasife alabilirsiniz. " : "Bu listeyi görüntüleme yetkiniz var. Değişiklikler için işletme sahibiyle görüşün. "}{service ? "Liste fiyatı, tahsil edilen ücret değildir. Çalışan atamalarını Hizmet eşleştirme bölümünden yönetebilirsiniz." : "Çalışma saatlerini ve hizmet eşleştirmelerini ilgili menülerden yönetin."}</p>
   </>}
  </main>;
 }

@@ -83,3 +83,37 @@ Kullanıcı önceki hosted SQL izolasyon testinin Success sonucu verdiğini bild
 Kullanıcı ikinci migration için “Success. No rows returned” sonucu aldığını ve Çalışanlar/Hizmetler menülerinin tam fonksiyonel çalıştığını bildirdi. İkinci migration uygulaması ve temel canlı arayüz kabulü kullanıcı tarafından doğrulandı. Bu bildirim otomatik test veya bağımsız tarayıcı incelemesi olarak sayılmaz.
 
 Aşama 3 temel özellik kabulü tamamlandı. Gerçek iki Auth oturumuyla karşılıklı API/tarayıcı izolasyonu ve çok bağlantılı eşzamanlılık gibi daha önce belirtilen geniş kapsamlı güvenlik kontrolleri ayrıca açık kalır; üretime hazır iddiası yoktur. Sonraki geliştirme: şubeye/çalışana bağlı haftalık çalışma saatleri ve izin istisnaları.
+
+
+## Aşama 4 — çalışma saatleri
+
+Önceki çalışan sürüm 51ffa0f commit'i ile kullanıcı tarafından GitHub'a yüklendi; kullanıcı depoda dosyaları gördüğünü doğruladı. Değişiklik öncesi kaynak geri dönüş arşivi alındı.
+
+Üçüncü migration, haftalık plan/izin arayüzü ve salt okunur get_working_intervals eklendi. Lint, tip kontrolü, build ve 40 test geçti. Yeni testler iki programın kesişimi, iki tür molanın çıkarılması, Europe/Istanbul dönüşümü, programsız/kapalı/izinli gün, izin iptalinde saatlerin dönmesi, doğrudan API için SQL doğrulaması, owner yetkisi, şube/tenant sınırları, sürüm çakışması, tekrar idempotency, audit hatasında rollback ve pasif kayıtları kapsar.
+
+Görsel kontrol için gerçek sayfa ve form bileşenleri, sahte okuma yanıtlarıyla statik HTML'e render edildi. Uygulamanın gerçek auth kontrolü değiştirilmedi, gerçek cookie/oturum kullanılmadı. Bu kontrol işlevsel canlı test değildir. Üçüncü migration bu turda uzaktan uygulanmadı; kullanıcının SQL Editor uygulaması ve canlı kabul adımları bekliyor.
+
+
+Aşama 4 görsel kontrolde 390 ve 1280 piksel viewport ayarları kullanıldı (kaydırma çubuğu sonrası içerik genişlikleri 375/1265). Yatay sayfa taşması yoktu; mobil menü iki sütuna düzenlendi. Örnek verili statik QA dosyası kontrolden sonra public klasöründen kaldırıldı. Son CSS değişikliği sonrası derleme tekrar geçti.
+
+
+## Manuel zaman blokları
+
+Kullanıcı çalışma saatleri aşamasında başka problem olmadığını belirterek çalışanların anlık yemek/acil durum/istisna süreleri kapatabilmesini istedi. Zaman blokları ayrı, tutar/müşteri/hizmet içermeyen kayıt olarak eklendi. Hesabı çalışana güvenli bağlamak için owner tarafından verilen 30 dakikalık tek kullanımlık kod ve doğrulanmış hesapla kabul akışı eklendi. Kullanıcıya e-posta gönderilmedi ve canlı üyelik oluşturulmadı.
+
+10 yeni yerel test: zaman doğrulama, İstanbul anlık saat, tek kullanımlık kod/yenileme/süre/hesap doğrulama, kodun hash olarak tutulması, employee self-only yazma, owner yetkisi, tenant/şube sınırları, çakışan blokların birleşimi, iptalde saat geri açılması, programa değen/dışındaki bloklar, tekrar/idempotency, stale revision, audit rollback ve yetki iptali. Dördüncü migration canlı projeye henüz uygulanmadı; gerçek çalışan oturumu ve kayıt kabulü bekliyor.
+
+
+Manuel bloklar için toplam 50 yerel test, lint, tip kontrolü ve production build geçti. Gerçek sayfa/form bileşenleri örnek verilerle statik HTML'e render edilerek 390 ve 1280 piksel viewport altında kontrol edildi (içerik 375/1265); yatay taşma yok. Bu görsel test gerçek auth veya etkileşim testi değildir. Geçici public QA dosyası kaldırıldı; uygulamanın oturum kontrolünde bypass eklenmedi.
+
+## Manuel bloklar kullanıcı kabulü — 3 Ekim 2026
+
+Kullanıcı “bloklar tamam. supabasede success yazısını da gördük” diyerek 004 kurulumunu ve blokların temel işlevlerini doğruladı. Bu kullanıcı bildirimidir; gerçek çalışan hesabıyla çapraz erişim testinin bağımsız doğrulaması değildir.
+
+## Aşama 5 — müşteri rehberi ve hizmet eşleştirme
+
+Geri dönüş arşivi alındı. 005 migration, müşteri rehberi ve çalışan–hizmet eşleştirme sayfaları eklendi. Telefon biçimlerinin tek kimliğe dönüşmesi, işletme içi tekillik (pasif dahil), ayrı işletmede aynı telefon, owner-only müşteri verisi, branch-scope eşleştirmeler, çapraz şube FK, idempotent tekrar, eski sürüm, anon/doğrudan DML engeli, audit rollback ve üyelik iptali test edildi. 61 test, lint ve tip kontrolü geçti. Çok bağlantılı eşzamanlı veritabanı testi ve gerçek iki JWT oturumuyla API testi ayrıca bekliyor.
+
+005 uzak Supabase'e uygulanmadı; kullanıcı kabulü `docs/stage-5-setup.md` adımlarıyla yapılmalı. Gerçek müşteri verisi eklenmedi, e-posta/mesaj gönderilmedi. İsim ve telefonlar audit içeriğine veya hata loglarına eklenmedi.
+
+Aşama 5 masaüstü/mobil görünümü gerçek bileşenlerin örnek okumalarla statik render'ı üzerinden kontrol edildi: 1280 ve 390 viewport, içerik genişlikleri 1265 ve 375, yatay taşma yok. Bu gerçek oturum veya etkileşim kabulü değildir. Geçici HTML dosyaları public klasöründen kaldırıldı. Formların hata dönüşünde girilen veriyi koruması için alanlar kontrollü React state kullanıyor. Son lint, tip kontrolü ve derleme geçti.

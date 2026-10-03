@@ -1,4 +1,4 @@
-# Salon — Aşama 3 temel özellik kabulü tamamlandı
+# Salon — Çalışma saatleri ve manuel zaman blokları
 
 Berber/kuaför SaaS'ı: Next.js, TypeScript, Tailwind CSS, Supabase Auth/PostgreSQL.
 
@@ -7,6 +7,10 @@ Berber/kuaför SaaS'ı: Next.js, TypeScript, Tailwind CSS, Supabase Auth/Postgre
 **Doğrulanan:** Supabase bağlantısı, ilk migration, kullanıcı tarafından giriş/işletme oluşturma/yeniden giriş/parola yenileme ve SQL izolasyon testi. Oturumsuz API erişim engeli doğrudan kontrol edildi.
 
 **Yeni:** şubeye bağlı çalışan ve hizmet yönetimi; 30 yerel test ve derleme geçti. `docs/stage-3-setup.md` içindeki ikinci migration uygulaması ve canlı arayüzün çalışması kullanıcı tarafından doğrulandı. İki gerçek oturumla Data API/tarayıcı izolasyonu ve çok bağlantılı yarış testleri henüz tamamlanmadı. Production'a hazır değildir.
+
+**Çalışma saatleri:** haftalık şube/çalışan programı, molalar, tam günlük izin/kapanışlar ve günlük çalışma aralığı hesabı eklendi. `docs/stage-4-setup.md` içindeki üçüncü migration ve canlı kabul testi bekliyor. Yerel test sayısı, manuel blok testleriyle birlikte 50.
+
+**Manuel zaman blokları:** hasılat/randevu oluşturmayan saat kapatma, iptal etme ve tek kullanımlık kodla çalışan hesabı eşleştirme eklendi. Dördüncü migration ve canlı kabul için `docs/manual-time-blocks.md`.
 
 ## Başlatma
 
@@ -39,6 +43,9 @@ Ayrıntılı adımlar: **docs/supabase-setup.md**. İki bağlantı alanı boşke
 - `/onboarding`: işletme ve ilk şube kaydı.
 - `/workspace/[organizationId]`: üyelik ve RLS denetimli gerçek kayıtlar.
 - `/workspace/[organizationId]/employees` ve `/services`: şubeye bağlı çalışan/hizmet listeleri ve owner düzenleme formları.
+- `/workspace/[organizationId]/hours`: haftalık çalışma saatleri, molalar ve tarih istisnaları.
+- `/workspace/[organizationId]/blocks`: gün içi manuel zaman kapatma.
+- `/team/join`: doğrulanmış hesapla tek kullanımlık çalışan bağlantı kodunu kabul etme.
 - `/demo/*`: sadece kurgusal kayıtlar; gerçek Auth/DB akışından ayrıdır.
 - `/setup`: geliştirme bağlantısının nasıl tamamlanacağını açıklar.
 
@@ -73,3 +80,7 @@ git commit -m "feat: add authentication and tenant foundation"
 Kod değişikliklerinden önce `work/before-stage-2.tar.gz` kaynak geri dönüş noktası alındı. Uzak repo, production deployment ve gerçek müşteri verisi işlemi yapılmadı.
 
 Mimari: docs/architecture.md. Güvenlik: docs/security.md. Doğrulama: docs/verification.md.
+
+## Aşama 5: müşteriler ve hizmet eşleştirme
+
+Müşteri ekleme/düzenleme/aktif-pasif, ad/telefon arama ve aynı şubedeki çalışan–hizmet eşleştirmesi hazır. Müşteri rehberi owner'a özel. Kurulum ve kullanıcı kabul adımları: [docs/stage-5-setup.md](docs/stage-5-setup.md). Supabase'de 005 migration uygulanması bekleniyor; 004 blok kurulumunun çalıştığı kullanıcı tarafından doğrulandı.
