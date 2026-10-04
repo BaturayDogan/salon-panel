@@ -84,3 +84,7 @@ Mimari: docs/architecture.md. Güvenlik: docs/security.md. Doğrulama: docs/veri
 ## Aşama 5: müşteriler ve hizmet eşleştirme
 
 Müşteri ekleme/düzenleme/aktif-pasif, ad/telefon arama ve aynı şubedeki çalışan–hizmet eşleştirmesi hazır. Müşteri rehberi owner'a özel. Kurulum ve kullanıcı kabul adımları: [docs/stage-5-setup.md](docs/stage-5-setup.md). Supabase'de 005 migration uygulanması bekleniyor; 004 blok kurulumunun çalıştığı kullanıcı tarafından doğrulandı.
+
+## Aşama 6: manuel randevu takvimi
+
+005 aşaması kullanıcı tarafından doğrulandı. Günlük takvim, uygun saat önerileri, manuel kayıt, tarih/saat taşıma ve iptal eklendi. Randevu çakışması veritabanında engellenir; mesai/izin/blok düzenlemeleri mevcut randevuyu korur. Kurulum: [docs/stage-6-setup.md](docs/stage-6-setup.md). Yalnızca yeni `202610040006_appointments.sql` dosyasını uygulayın; önceki dosyaları yeniden çalıştırmayın. Hosted kabul ve yeni GitHub `postgres-races` job sonucu bekliyor.

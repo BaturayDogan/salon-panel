@@ -21,10 +21,11 @@ export async function saveBlock(_:BlockState,form:FormData):Promise<BlockState>{
  }
  try{
   const {data,error}=await supabase.rpc('save_time_block',{p_id:id,p_organization_id:org,p_location_id:loc,p_employee_id:emp,p_on_date:input.date,p_start_minute:input.start,p_end_minute:input.end,p_reason:input.reason,p_active:active==='true',p_version:Number(version)});
+  if(error?.code==='23P01')return {error:'Bu aralıkta mevcut bir randevu var. Önce randevuyu taşıyın veya iptal edin.'};
   if(error?.code==='40001')return {error:'Bu blok başka bir işlemde değişti. Sayfayı yenileyip tekrar deneyin.'};
   if(error||data!==id)return {error:'Zaman kapatılamadı. Çalışanın, şubenin ve erişim yetkinizin aktif olduğunu kontrol edin.'};
  }catch{return {error:'Bağlantı kesildi. Aynı formdan tekrar denemek ikinci blok oluşturmaz.'};}
- revalidatePath(`/workspace/${org}/hours`);revalidatePath(`/workspace/${org}/blocks`);
+ revalidatePath(`/workspace/${org}/calendar`);revalidatePath(`/workspace/${org}/hours`);revalidatePath(`/workspace/${org}/blocks`);
  redirect(`/workspace/${org}/blocks?location=${loc}&employee=${emp}&date=${input.date}&saved=1`);
 }
 export async function issueLink(_:BlockState,form:FormData):Promise<BlockState>{

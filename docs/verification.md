@@ -117,3 +117,17 @@ Geri dönüş arşivi alındı. 005 migration, müşteri rehberi ve çalışan�
 005 uzak Supabase'e uygulanmadı; kullanıcı kabulü `docs/stage-5-setup.md` adımlarıyla yapılmalı. Gerçek müşteri verisi eklenmedi, e-posta/mesaj gönderilmedi. İsim ve telefonlar audit içeriğine veya hata loglarına eklenmedi.
 
 Aşama 5 masaüstü/mobil görünümü gerçek bileşenlerin örnek okumalarla statik render'ı üzerinden kontrol edildi: 1280 ve 390 viewport, içerik genişlikleri 1265 ve 375, yatay taşma yok. Bu gerçek oturum veya etkileşim kabulü değildir. Geçici HTML dosyaları public klasöründen kaldırıldı. Formların hata dönüşünde girilen veriyi koruması için alanlar kontrollü React state kullanıyor. Son lint, tip kontrolü ve derleme geçti.
+
+## Aşama 5 kullanıcı kabulü ve GitHub — 3 Ekim 2026
+
+Kullanıcı dört SQL varlık kontrolünde true sonucunu paylaştı; aynı telefonla ikinci müşteri kaydının reddedildiğini, eşleştirmenin kaydolduğunu ve yenilemede korunduğunu doğruladı. Commit/push sonrası GitHub kontrolünün yeşil olduğunu bildirdi. Bunlar kullanıcı/screenshot doğrulamasıdır.
+
+## Aşama 6 — 4 Ekim 2026
+
+Değişiklik öncesi kaynak arşivi oluşturuldu. 006 migration: appointments, gizli fiyat snapshot, own/owner RLS, save/cancel/available-slots RPC, PostgreSQL exclusion constraint, şube→çalışan kilidi, eski saat/izin/blok girişlerinin private wrapper'a alınması ve mevcut randevu koruması eklendi. Yeni sayfa `/workspace/[organizationId]/calendar`.
+
+Yeni randevu testleri: İstanbul tarihi, girdi sınırları, snapshot, idempotency, doğrudan SQL exclusion constraint, temas eden randevular, mola/blok/program eksikliği, saat/izin/blok değişikliğinde randevu koruması, eski bloğun rollback'i, uygun saatler, aynı işletmede başka çalışandan izolasyon, tenant/IDOR/DML/private fiyat erişimi, taşıma/sürüm/iptal, pasif kayıtlar, geçmiş tarih, audit hatasında atomik geri alma, temas eden mesai aralıklarının birleştirilmesi ve yetki iptali.
+
+Gerçek iki bağlantılı yarış testi için GitHub Actions PostgreSQL servisi ve `tests/postgres-races.sh` eklendi. Yerelde PostgreSQL/psql yok; script sadece `bash -n` kontrolünden geçti. Gerçek yarış testinin GitHub çalıştırması, hosted 006 kurulumu ve canlı kullanıcı kabulü bekliyor. Gerçek müşteri/veri değişikliği veya mesaj gönderimi yapılmadı.
+
+Son lint, tip kontrolü ve production build başarılı. Takvim gerçek bileşenlerin örnek okumalarla statik render'ı üzerinden 1280×900 ve 390×844 ekranlarda kontrol edildi; içerik genişlikleri 1265/375, yatay taşma yok. Gerçek oturum/hidrasyon/etkileşim testi değildir. Geçici QA HTML kaldırıldı, auth bypass eklenmedi. Örnek ekran görüntüsü `outputs/salon-calendar-preview.png`.

@@ -27,10 +27,11 @@ export async function saveHours(_:HoursState,form:FormData):Promise<HoursState>{
    if(!validUUID(id)||!validDateRange(from,through)||!['true','false'].includes(active))return {error:'Geçerli tarih aralığı girin. Bitiş başlangıçtan önce olamaz; en fazla 366 gün seçilebilir.'};
    result=await supabase.rpc('save_time_off',{p_id:id,p_organization_id:org,p_location_id:location,p_employee_id:employee||null,p_date_from:from,p_date_through:through,p_active:active==='true',p_version:Number(revision)});
   }
+  if(result.error?.code==='23P01')return {error:'Bu değişiklik mevcut bir randevuyla çakışıyor. Önce ilgili randevuyu taşıyın veya iptal edin.'};
   if(result.error?.code==='40001')return {error:'Bu kayıt başka bir işlemde değişti. Sayfayı yenileyerek güncel bilgileri alın.'};
   if(result.error||!validUUID(result.data))return {error:'Değişiklik kaydedilemedi. Şubenin ve çalışanın aktif olduğunu kontrol edip tekrar deneyin.'};
  }catch{return {error:'Bağlantı kurulamadı. Değişiklik kaydedilmiş olabilir; aynı formdan tekrar denemek ikinci kayıt oluşturmaz.'};}
  const path=`/workspace/${org}/hours`;
- revalidatePath(path);
+ revalidatePath(path);revalidatePath(`/workspace/${org}/calendar`);
  redirect(`${path}?location=${location}${employee?`&employee=${employee}`:''}&saved=1`);
 }

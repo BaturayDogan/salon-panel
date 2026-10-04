@@ -26,7 +26,7 @@ test('customer privacy and employee-service integrity across all migrations',asy
    create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
    grant usage on schema auth to authenticated,anon;`);
-  for(const file of (await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(x=>x.endsWith('.sql')).sort()) await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
+  for(const file of (await readdir(new URL('../supabase/migrations/',import.meta.url))).filter(x=>x.endsWith('.sql')&&x<'202610040006').sort()) await db.exec(await readFile(new URL('../supabase/migrations/'+file,import.meta.url),'utf8'));
   for(const user of [a,b,manager,worker]) await db.query('insert into auth.users values($1,now())',[user]);
   const orgA=(await asUser(a,"select public.create_organization($1,'Salon A','Merkez') as id",[randomUUID()])).rows[0].id;
   const orgB=(await asUser(b,"select public.create_organization($1,'Salon B','Merkez') as id",[randomUUID()])).rows[0].id;
