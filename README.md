@@ -88,3 +88,39 @@ Müşteri ekleme/düzenleme/aktif-pasif, ad/telefon arama ve aynı şubedeki ça
 ## Aşama 6: manuel randevu takvimi
 
 005 aşaması kullanıcı tarafından doğrulandı. Günlük takvim, uygun saat önerileri, manuel kayıt, tarih/saat taşıma ve iptal eklendi. Randevu çakışması veritabanında engellenir; mesai/izin/blok düzenlemeleri mevcut randevuyu korur. Kurulum: [docs/stage-6-setup.md](docs/stage-6-setup.md). Yalnızca yeni `202610040006_appointments.sql` dosyasını uygulayın; önceki dosyaları yeniden çalıştırmayın. Hosted kabul ve yeni GitHub `postgres-races` job sonucu bekliyor.
+
+## Aşama 7: sonuç, tahsilat ve hasılat
+
+006 kullanıcı kabulü tamamlandı. Başlangıcı gelmiş randevuyu tamamlandı/gelmedi olarak kapatma, tamamlanan randevuya alınan ücreti kaydetme/düzeltme ve owner-only günlük/aylık hasılat eklendi. Yeni kurulum ve kabul: [docs/stage-7-setup.md](docs/stage-7-setup.md). Yalnızca `202610040007_payments.sql` uygulanmalı. Tahsilat kaydı banka/POS işlemi yapmaz; 007 hosted kabul ve yeni GitHub finans yarış testleri bekler.
+
+## Genel bakış
+
+Gerçek verilerle bugünkü durum sayıları, devam eden/yaklaşan beş randevu, hızlı erişimler ve yalnızca işletme sahibine günlük/aylık tahsilat özeti eklendi. Yeni migration gerekmez; mevcut 006/007 tabloları ve RLS kullanılır. Veriler sayfa açılışında yenilenir; canlı abonelik değildir.
+
+## Müşteri geçmişi
+
+Müşteriler listesindeki Geçmiş bağlantısı ilk/son tamamlanan ziyaret, tamamlanan ziyaret sayısı, yaklaşan beş randevu ve sayfalı tüm randevu listesini açar. Yalnızca owner erişebilir. Mevcut müşteriler ve randevular kullanılır; yeni SQL gerekmez.
+
+## WhatsApp test mesajı alma
+
+Kapalı başlayan webhook doğrulaması, server-only ingestion, atomik/tekilleştirilmiş gelen mesaj kaydı ve owner-only WhatsApp ekranı eklendi. Yeni 008 migration ve Meta test hesabı gerekiyor. [Kurulum adımları](docs/whatsapp-setup.md). Otomatik yanıt/AI/randevu yazma henüz yok; secret key veya Meta hesabı bağlanmadı, staging yayınlanmadı.
+
+### Dükkân sahibinin hesabıyla bağlantı hazırlığı
+
+Güncel yön: satış/pilot aşamasında dükkân sahibinin WABA ve numarası bağlanacak.
+İşletmeye özel sunucu anahtarı eşleştirmesi, owner yetkili yanıt hazırlama ve
+varsayılan kapalı Cloud API metin taşıma modülü eklendi. Sahte ağ ile test edilir;
+gerçek mesaj göndermez. Evolution/n8n/Docker kurulumu beklemede.
+[Kurulum modeli ve canlı gönderim öncesi kalan işler](docs/whatsapp-shop-onboarding.md).
+
+## Online randevu talepleri
+
+İşletme sahibinin açtığı şube bağlantısından müşteri talep bırakabilir. Talepler owner onayından sonra takvime eklenir; beklerken saat ayırmaz veya hasılat oluşturmaz. Kurulum ve kabul: [docs/stage-9-online-booking.md](docs/stage-9-online-booking.md). Yalnızca yeni 009 migration uygulanmalı; uzak kurulum henüz yapılmadı.
+
+## WhatsApp kaynaklı talepler ve karar bildirimleri
+
+010 güncellemesi Randevu talepleri ekranında Web/WhatsApp kaynaklarını, güvenilir WhatsApp talep RPC’sini ve tekilleştirilmiş karar bildirimi kuyruğunu ekler. Gönderim uç noktası varsayılan kapalıdır. Gerçek Meta bağlantısı, sohbet akışı ve zamanlayıcı henüz bağlı değildir. [Kurulum ve sınırlar](docs/stage-10-whatsapp-requests.md).
+
+## WhatsApp numaralı randevu sohbeti
+
+011; hizmet, çalışan, gün, saat ve isim seçiminden sonra özete özel ONAY koduyla talep oluşturan kalıcı sohbet akışını ekler. Gerçek gönderim ve kanal otomasyonu varsayılan kapalıdır. [Kurulum](docs/stage-11-whatsapp-conversation.md) · [Örnek konuşma](docs/whatsapp-conversation-example.md).

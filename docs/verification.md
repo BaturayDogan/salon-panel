@@ -131,3 +131,117 @@ Yeni randevu testleri: İstanbul tarihi, girdi sınırları, snapshot, idempoten
 Gerçek iki bağlantılı yarış testi için GitHub Actions PostgreSQL servisi ve `tests/postgres-races.sh` eklendi. Yerelde PostgreSQL/psql yok; script sadece `bash -n` kontrolünden geçti. Gerçek yarış testinin GitHub çalıştırması, hosted 006 kurulumu ve canlı kullanıcı kabulü bekliyor. Gerçek müşteri/veri değişikliği veya mesaj gönderimi yapılmadı.
 
 Son lint, tip kontrolü ve production build başarılı. Takvim gerçek bileşenlerin örnek okumalarla statik render'ı üzerinden 1280×900 ve 390×844 ekranlarda kontrol edildi; içerik genişlikleri 1265/375, yatay taşma yok. Gerçek oturum/hidrasyon/etkileşim testi değildir. Geçici QA HTML kaldırıldı, auth bypass eklenmedi. Örnek ekran görüntüsü `outputs/salon-calendar-preview.png`.
+
+## Aşama 6 kullanıcı kabulü — 4 Ekim 2026
+
+Kullanıcı randevuyu oluşturup görüntülediğini, iptal ettikten sonra yeniden oluşturabildiğini ve sorun olmadığını bildirdi. GitHub kontrollerinin onayı geldiğini de belirterek sonraki aşamaya geçilmesini istedi. Bu kullanıcı bildirimidir.
+
+## Aşama 7 — hizmet sonucu ve tahsilat
+
+Değişiklik öncesi kaynak arşivi alındı. 007 migration, tamamlandı/gelmedi, ayrı tahsilat/düzeltme formu ve owner-only hasılat sayfası eklendi. Yerelde 88 test, lint ve tip kontrolü geçti. Yeni testler tahsilat öncesi tamamlanma, terminal durumlar, erken tamamlama aralığı, tekillik/idempotency, snapshot erişimi, correction geçmişi ve sürümü, exact kuruş, İstanbul gece sınırları/ay toplamı, owner/employee/manager/tenant izinleri, geçersiz girdiler ve atomik audit rollback içerir.
+
+GitHub race scriptine tahsilat/düzeltme yarışları eklendi, bash sözdizimi kontrolü geçti. Gerçek PostgreSQL çalıştırması yerelde mümkün değil; yeni GitHub sonucu bekler. 007 hosted kurulum ve gerçek oturum kullanıcı kabulü henüz yapılmadı; agent gerçek tahsilat/müşteri verisi değiştirmedi.
+
+Son production build başarılı. Hasılat ve tahsilat/sonuç formları gerçek bileşenlerin örnek verilerle statik render'ı üzerinden masaüstü ve 390px mobil görünümde kontrol edildi; mobil içerik 375px, yatay taşma yok. Bu canlı oturum/hidrasyon testi değildir. Geçici QA HTML dosyaları kaldırıldı. Örnek ekran görüntüsü `outputs/salon-revenue-preview.png`. .env.local Git dışında kalıyor ve diff boşluk kontrolü temiz.
+
+## Geçiş performansı — 4 Ekim 2026
+
+Kullanıcı 007 SQL'in Success verdiğini bildirdi. Takvimde bağımsız gün/seçili randevu/blok okumaları aynı grupta, tahsilat/uygun saat okumaları aynı grupta çalıştırıldı. Hasılat ve müşterilerde işletme adı okuması diğer okumalarla birleştirildi. Oturum/üyelik kontrolü hâlâ tüm bu sorgulardan önce; owner koşulları, tenant filtreleri ve RLS değişmedi. Kalıcı veri önbelleği eklenmedi. Workspace loading sınırı ve menü/takvim/hasılat bağlantılarında Next useLinkStatus geri bildirimi eklendi.
+
+Lint, tip kontrolü, 88 test ve production build geçti. Gerçek kullanıcı oturumunda önce/sonra süre ölçümü yapılmadı; belirli bir hız artışı yüzdesi iddia edilmiyor. Canlı bağlantı gecikmesi ve hosted sorgu süreleri devam edebilir.
+
+Kullanıcının isteğiyle Açılıyor bağlantı metni ve workspace yükleniyor ekranı kaldırıldı. Standart Next Link geri getirildi; paralel sorgu iyileştirmeleri korundu. Lint ve tip kontrolü geçti.
+
+## Genel bakış — 4 Ekim 2026
+
+Kaynak geri dönüş arşivi alındı. Mevcut RLS altında exact günlük durum sayıları, en yakın beş onaylı randevu ve owner-only gelir RPC'leriyle gerçek genel bakış eklendi. Veri hataları sıfır gibi sunulmaz. Tüm okumalar doğrulanmış üyelikten sonra, tenant filtresiyle; employee/manager için finans RPC'si hiç çağrılmaz. Yeni migration ve gerçek veri değişikliği yok. Sayfa açıldığında alınan veriler gösterilir, realtime değildir.
+
+93 test, lint ve tip kontrolü geçti. Yeni render testleri owner finansı, employee/manager için finans çağrısı yapılmaması, tenant filtreleri, oturum reddinde sıfır okuma, sorgu/null count hataları ve eksik kurulum davranışını kapsıyor. Bu mocked render testleri gerçek Supabase oturum testinin yerine geçmez. Masaüstü ve 390px mobil statik örnek görünüm kontrol edildi; mobil kart düzeni düzeltiliyor.
+
+Mobil kart düzeltmesi tekrar ekran görüntüsüyle doğrulandı. Son production build başarılı. Örnek görsel `outputs/salon-overview-preview.png`; gerçek hesap etkileşimi test edilmedi. Geçici public QA dosyası kaldırıldı.
+
+## Müşteri geçmişi — 7 Ekim 2026
+
+Müşteriler rehberine Geçmiş bağlantısı ve owner-only müşteri kartı eklendi. İlk/son ziyaret ve ziyaret sayısı yalnızca completed durumuna dayanır. Yaklaşan randevular beş kayıtla sınırlı; tüm geçmiş 20 kayıtlık sayfalara ayrılır ve exact count kullanır. Her randevu sorgusu hem organization_id hem customer_id ile sınırlandırılır. Üyelik/owner doğrulaması sorgulardan önce; bulunamayan veya başka işletmedeki müşteri için randevu okuması yapılmaz. Çalışan–şube ilişkisi mevcut FK üzerinden employees(name,locations(name)) ile okunur.
+
+98 test, lint, tip kontrolü ve production build geçti. Yeni testler role/IDOR korumaları, geçersiz parametreler, sayfalama sınırları, tenant+customer filtreleri, İstanbul tarihi ve hata/eksik kurulum ayrımını kapsar. Render testleri mocked okumalar kullanır; canlı kullanıcı kabulü bekliyor. Masaüstü ve 390px mobil statik örnek görünüm kontrol edildi, yatay taşma yok. Örnek ekran outputs/salon-customer-history-preview.png. Geçici public HTML kaldırıldı. Yeni migration, gerçek veri değişikliği veya dış mesaj gönderimi yapılmadı.
+
+## WhatsApp test ingress — 7 Ekim 2026
+
+Kullanıcı Meta uygulaması ve test numarası olmadığını bildirdi. Kaynak yedeği alındı; 008 migration, GET/POST webhook, owner-only gelen mesaj ekranı ve kurulum rehberi hazırlandı. Gerçek hesap/secret/numara eşleştirmesi yapılmadı. Endpoint varsayılan kapalı; yeni SQL hosted ortama uygulanmadı.
+
+110 test, lint ve tip kontrolü geçti. Testler ham gövde HMAC, doğrulama token'ı, kapalı endpoint, payload/batch limitleri, status bildirimleri, tam batch ayrıştırma, medya verisini dışlama, DB hatasında 503 ve veri kaydından sonra ACK, kanal bazlı tenant seçimi, exact retry/changed duplicate, batch rollback, owner/employee/anon yetkileri ve pasif kanal/işletmeyi kapsar. Gerçek PostgreSQL CI scriptine eşzamanlı webhook duplicate testi eklendi; bash sözdizimi geçti, yeni GitHub çalıştırması bekliyor. Yerel SQL PGlite testidir; gerçek Meta/hosted PostgREST kabulü değildir.
+
+Production build başarılı. WhatsApp kapalı durum ekranı gerçek bileşenin statik örnek render'ı ile görsel olarak kontrol edildi. Geçici QA HTML kaldırıldı; ekran görüntüsü outputs/salon-whatsapp-preview.png. Gerçek oturum/Meta testi yapılmadı.
+# Dükkân sahibinin hesabıyla WhatsApp hazırlığı — 10 Ekim 2026
+
+Kaynak yedeği work/before-whatsapp-shop-setup.tar.gz alındı. WhatsApp ekranı
+işletmeye ait hesabın kurulumunu açıklıyor; gerçek Meta bağlantısı iddia etmiyor.
+İşletmeye özel credential eşleştirme, owner yetkili yanıt hazırlama ve varsayılan
+kapalı Cloud API taşıma modülü eklendi. Yeni migration veya bağımlılık yok.
+
+120 test, lint, strict tip kontrolü ve production build geçti. Yeni 10 test;
+işletme/kanal/WABA/telefon eşleşmesi, eksik/bozuk/çift secret tanımları, owner
+yetkisi ve sorgu filtreleri, alıcının DB kaydından belirlenmesi, 24 saat sınırı,
+kapalı gönderim, sabit ağ hedefi, yönlendirme reddi, kabul/teslimat ayrımı ve
+belirsiz gönderimde otomatik tekrar yapılmamasını kapsıyor. Gönderim testleri
+fake fetch kullanır: gerçek mesaj, Meta hesabı veya secret kullanılmadı.
+UI testi mocked server render'dır; gerçek kullanıcı etkileşimi değildir.
+
+Evolution/n8n/Docker yolu beklemeye alındı. Canlı gönderim route'u, outbox,
+status işleme, otomatik müşteri bağlama (Embedded Signup), AI asistanı ve
+üretim kabul testleri henüz tamamlanmadı. Rehber: docs/whatsapp-shop-onboarding.md.
+
+
+## Online randevu — 10 Ekim 2026
+
+132 test, lint, tip kontrolü ve production build geçti. Yeni kontroller yayımlama, anonim erişim sınırı, tenant/rol ayrımı, çalışma saatleri/bloklar, tekrar gönderim, kota, müşteri kimliği, talep onayı, çakışmada atomik geri alma ve süre aşımını kapsar. SQL kontrolleri PGlite üzerinde çalıştı. PostgreSQL yarış scriptinin sözdizimi doğrulandı; gerçek PostgreSQL CI koşusu bekliyor.
+
+Gerçek müşteri bileşeninin örnek verilerle statik görünümü masaüstü ve 390px telefonda incelendi; taşma görülmedi. Form gönderimi bu görsel örnekte kapalıydı. Geçici QA HTML kaldırıldı. Gerçek Supabase 009 kurulumu ve oturumlu uçtan uca kabul henüz yapılmadı.
+
+## Online talep otomatik güncelleme
+
+İşletme menüsü 15 saniyede bir yalnızca owner yetkisiyle bekleyen talep sayısını kontrol eder. Talepler ekranı değişiklikte router.refresh ile güncellenir; diğer sayfalar yenilenmeden rozet güncellenir. Sekme gizliyken kontrol durur, tekrar odaklanınca başlar. Hata eski sayıyı sıfırlamaz ve güncellik uyarısı gösterir. Yeni SQL/Realtime yayını gerekmez. Üç ek test; doğrulanmış owner yetkisi, tenant filtreleri, kişisel veri dışlaması, cache engeli, değişiklikte yenileme, gizli sekme ve temizlik davranışını doğrular.
+
+## Ortak talepler ve WhatsApp karar kuyruğu — 10 Ekim 2026
+
+143 test geçti. Lint, tip kontrolü ve production build başarılı. Yeni SQL testleri
+web sayfası olmadan WhatsApp talebi, service_role sınırı, inbox kaynaklı kimlik,
+tekrar/çakışma, onaydan önce takvime yazmama, atomik bildirim, yanıt penceresi,
+kapalı kanal, tek claim ve kesilen işin otomatik yeniden gönderilmemesini kapsar.
+Worker ve HTTP yetki testleri gerçek ağ göndermez. Sayfa render testi kaynak
+etiketini ve kabul/teslim ayrımını doğrular. Yeni PostgreSQL eşzamanlı talep/claim
+CI testleri eklendi, bash sözdizimi geçti; gerçek PostgreSQL koşusu bekliyor.
+
+010 migration Supabase'e uygulanmadı. Gerçek WhatsApp hesabı/token/scheduler
+bağlanmadı, gönderim bayrağı açılmadı. Sohbet motoru ve teslim durumları ayrı kalan
+işlerdir. Bu aşama gerçek WhatsApp'ta uçtan uca test edildi anlamına gelmez.
+
+## Beş dakika bekleyen talep uyarısı
+
+Bekleyen taleplerin sunucu saatine göre en az beş dakika önce oluşturulmuş olanları,
+owner/tenant filtreleriyle sayılır. Menü altındaki uyarı tüm işletme sayfalarında
+aynı 15 saniyelik sorgudan beslenir; ikinci zamanlayıcı yoktur. Onay/ret sonrası
+sonraki kontrolde sayı ve uyarı güncellenir. Bağlantı hatası eski uyarıyı sessizce
+kaldırmaz; güncellik açıklaması gösterir. Gizli sekmede sorgu durur, geri dönünce
+yenilenir. Tarayıcı/panel kapalıyken sistem bildirimi göndermez.
+
+145 test, lint, tip kontrolü ve build geçti. Ek testler sunucu kesim zamanını,
+pending/tenant filtrelerini, uyarı görünürlüğünü, talep bağlantısını ve eski veri
+uyarısını kapsar. Yeni migration gerekmez.
+
+## Kalıcı WhatsApp sohbeti — 011
+
+155 test, lint, tip kontrolü ve production build geçti. Yeni örnek konuşma
+kontrolleri; numaralı menü/sayfalama, Türkiye tarihi, hatalı tarih, fiyat/çalışan
+bilgisi değişimi, dolmuş saat, özete özel kod, taslak iptali ve insan desteğine
+geçişi kapsar. PGlite üzerinde gerçek migration/RPC ve JS işçisi birlikte test
+edildi: ayrı mesajlar arasında state saklama, doğru koddan tek pending talep,
+owner onayından randevu, son anda dolan saatte atomik geri alma, geç mesajı yok
+sayma, süre dolunca taslak sıfırlama, eski lease reddi ve tek kalıcı yanıt.
+Kanal opt-in öncesindeki inbox mesajları işlenmez. Üretimde kullanılan JS modülüyle
+üretilen örnek konuşma docs/whatsapp-conversation-example.md dosyasındadır.
+
+PostgreSQL CI scriptine eşzamanlı mesaj claim/commit retry eklendi; bash sözdizimi
+geçti. Gerçek PostgreSQL CI koşusu, Supabase 011 kurulumu ve gerçek Meta uçtan uca
+kabul henüz yapılmadı. Hesap/secret bağlanmadı, bayraklar açılmadı, mesaj gönderilmedi.

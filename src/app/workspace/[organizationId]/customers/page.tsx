@@ -11,10 +11,12 @@ export default async function CustomersPage({params,searchParams}:{params:Promis
  const {organizationId}=await params,query=await searchParams;
  const {supabase,membership}=await requireMembership(organizationId);
  const owner=membership.role==="owner";
- const org=await supabase.from("organizations").select("name").eq("id",organizationId).maybeSingle();
+ const [org,result]=await Promise.all([
+  supabase.from("organizations").select("name").eq("id",organizationId).maybeSingle(),
+  owner?supabase.from("customers").select("id,name,phone,active,version",{count:"exact"}).eq("organization_id",organizationId).order("name").limit(1001):Promise.resolve(null),
+ ]);
  if(org.error) throw new Error("İşletme okunamadı.");
  if(!org.data) notFound();
- const result=owner?await supabase.from("customers").select("id,name,phone,active,version",{count:"exact"}).eq("organization_id",organizationId).order("name").limit(1001):null;
  const setup=result?.error?.code==="PGRST205";
  if(result?.error&&!setup) throw new Error("Müşteri kayıtları şu anda okunamıyor.");
  if((result?.count??0)>1000) throw new Error("Müşteri listesi görüntüleme sınırını aştı. Destekle iletişime geçin.");
@@ -28,7 +30,7 @@ export default async function CustomersPage({params,searchParams}:{params:Promis
   {!owner?<section className="card catalog-empty"><h2>Müşteri rehberi işletme sahibine açık.</h2><p>Bu bölümdeki kişisel bilgileri görüntüleme yetkiniz bulunmuyor.</p></section>:setup?<section className="card catalog-empty"><h2>Müşteri yönetimi kurulum bekliyor.</h2><p>Yeni kurulum tamamlandığında müşteri kayıtlarınızı buradan yönetebilirsiniz.</p></section>:<>
    {query.saved==="1"&&<p className="form-success" role="status">Müşteri kaydedildi.</p>}
    <div className="catalog-grid"><CustomerDirectory items={items} base={base}/><aside className="card catalog-editor" id="customer-editor"><p className="eyebrow">{edit?"KAYDI DÜZENLE":"YENİ MÜŞTERİ"}</p><h2>{edit?"Müşteri bilgileri":"Müşteri ekle"}</h2><CustomerForm key={edit?`${edit.id}-${edit.version}`:"new"} organizationId={organizationId} item={edit} newId={randomUUID()}/></aside></div>
-   <p className="workspace-note">Aynı telefon numarası bu işletmede bir kez kaydedilir; pasif müşteriler de korunur. Ziyaret ve randevu geçmişi randevu yönetimiyle birlikte açılacak.</p>
+   <p className="workspace-note">Aynı telefon numarası bu işletmede bir kez kaydedilir; pasif müşteriler de korunur. Ziyaretleri ve randevuları görmek için müşterinin Geçmiş bağlantısını açın.</p>
   </>}
  </main>;
 }

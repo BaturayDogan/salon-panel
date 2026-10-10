@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 export async function appointmentsDb(){
  const db=new PGlite({extensions:{btree_gist}});
- await db.exec(`create role anon nologin;create role authenticated nologin;create schema auth;
+ await db.exec(`create role service_role nologin;create role anon nologin;create role authenticated nologin;create schema auth;
  create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth to authenticated,anon;`);

@@ -74,3 +74,41 @@ Employee-services üçlü FK'lar şube/işletme karışmasını engeller. Owner-
 Randevularda owner tüm işletmeyi; bağlı hesap yalnızca kendi aktif çalışan/şube randevularını okuyabilir. Müşteri adı randevuda snapshot olarak bulunur; telefon ve rehber açılmaz. Liste fiyatı private tablodadır, authenticated rolüne SELECT/execute yolu yoktur. Server actions same-origin ve owner kontrolü; SQL bağımsız owner, kimlik/şube, aktif müşteri/hizmet/atama doğrular. Fiyat, bitiş, süre ve source istemciden kabul edilmez.
 
 Randevu çakışması GiST exclusion constraint ile korunur. Tüm saat/izin/blok ve booking RPC'leri şube hours kilidini ilk alır; booking/block ardından employee availability kilidini alır. Saat planı değişikliği sonrası gelecekte veya sürmekte olan randevuların programa sığması aynı transaction içinde yeniden kontrol edilir; başarısızsa değişiklik ve audit geri alınır. Eski RPC'lerin private kopyalarından authenticated execute kaldırılmıştır. İptal saat boşaltır; stale revision, kaydı değiştirmeden hata verir. Kesin yarış doğrulaması ayrı GitHub PostgreSQL job'unda bekler; PGlite tek bağlantı testi buna eşdeğer sayılmaz.
+
+## Tahsilat ve hasılat (007)
+
+Transactions SELECT sadece aktif owner'a açık; manager/employee API'de satır göremez, finans RPC'leri 42501 döner. Tabloda doğrudan DML yok. Randevu FK'sı org-scope, her randevuda unique tahsilat, yalnızca completed durumunda owner RPC üzerinden yazılır. Randevu FOR UPDATE kilidi farklı ödeme UUID'lerinin yarışını, transaction advisory kilidi aynı ID yazımlarını korur. Tutar kuruş tamsayı, yöntem allowlist; tarih server now(), istemci belirleyemez. Exact retry ikinci audit/ödeme oluşturmaz; eski sürüm farklı değişiklikleri reddeder.
+
+Düzeltmeler private.transaction_revisions içine önceki tutar/yöntem/sürüm ve aktörle birlikte atomik kaydedilir. Audit başarısızsa finansal satır, geçmiş ve sonuç değişiklikleri birlikte geri alınır. Genel audit yalnızca ID ve eylem tutar. Fonksiyonlar sabit boş search_path, PUBLIC/anon execute kapalı. Hasılat raporu owner kontrolünden sonra tenant, received_at İstanbul gün sınırları ve completed durumuyla hesaplanır. Manager/employee randevu sonucu okuyabilse de tahsilat formu/verisi istemciye gönderilmez.
+
+## WhatsApp test ingress
+
+Webhook varsayılan kapalı. GET yalnızca doğrulama token'ını, POST ham gövdenin HMAC-SHA256 imzasını doğrular. 1 MiB gövde ve 100 mesaj sınırı; token/imza karşılaştırmaları timingSafeEqual. Gönderici profil adı, medya dosyası/URL ve ham payload saklanmaz/loglanmaz. Sadece mesaj kimliği, gönderen, tür, text body, gönderim/alım zamanı saklanır. Endpoint hata yanıtları veri/anahtar/SQL ayrıntısı içermez.
+
+Server-only cookie-free secret-key client yalnızca receive_whatsapp_messages RPC'sini çağırır. Bu fonksiyon anon/authenticated tarafından çağrılamaz. WABA+Phone Number ID eşleştirmesi DB'de operatör tarafından doğrulanır; mesajdaki organization_id dikkate alınmaz. Aktif kanal/işletme/şube zorunludur. Kanal+message_id tekilliği ve içerik eşitliğiyle exact retry idempotent; batch işlemi atomiktir. Tabloların authenticated yazma izni yok; SELECT sadece aktif owner RLS. Bu aşamada otomatik müşteri/randevu yazması ve outgoing mesaj yok.
+
+Gerçek müşterili deployment yapılmadı. Secret key yüksek yetkilidir; yalnızca geliştirme/staging sunucusunda, ayrı ortamda tutulmalı. Üretim öncesi retention/silme, altyapı rate limiting, monitoring/dead-letter, tüketici/outbox ve gerçek Meta+çoklu oturum testleri açık işlerdir.
+# WhatsApp — işletmeye özel Cloud API hazırlığı (10 Ekim 2026)
+
+Gönderim anahtarları sadece sunucuda, kanal/işletme/WABA/telefon kimlikleri tam
+eşleşerek çözülür; UI'ya yalnızca hazırlık durumu döner. Owner yanıt hazırlığı
+üyeliği kontrol eder ve iki sorguyu da organization_id ile sınırlar. Alıcı
+gelen mesaj kaydından belirlenir. Metin yanıtı son 24 saatle sınırlıdır.
+Taşıma modülü varsayılan kapalıdır ve hiçbir route/action/worker'a bağlanmadı.
+Sabit Graph HTTPS hostu, yönlendirme reddi, timeout ve hata gövdesi maskeleme vardır.
+Gönderim belirsizse otomatik tekrar yoktur; accepted teslimat anlamına gelmez.
+Canlıya bağlamadan önce outbox, status webhook, güvenli token yaşam döngüsü ve
+Meta müşteri yetkilendirmesi tamamlanmalıdır. Bkz. docs/whatsapp-shop-onboarding.md.
+
+
+## Online randevu — 009
+
+Anon erişim yalnızca açık şube kataloğu, boş saatler ve talep oluşturma RPC’leriyle sınırlıdır. Tablolara anon erişim yoktur. Talepleri yalnızca ilgili işletme sahibi okuyup değerlendirebilir. Onay mevcut randevu kontrollerini ve kilit sırasını kullanır; müşteri oluşturma ve onay aynı işlemde geri alınabilir. Dış form mevcut müşteri adını değiştiremez. Bekleyen talepler takvimi bloke etmez. Şube/telefon günlük kotaları DB’de uygulanır. Telefon doğrulaması ve IP/CAPTCHA koruması henüz yoktur; canlı yayın öncesi eklenmelidir. Yayınlama başlangıçta kapalı ve açık bilgi paylaşımı onayına bağlıdır.
+
+## WhatsApp talep ve bildirim kuyruğu — 010
+
+Talep oluşturma ve outbox claim/finish yalnızca service_role RPC'leridir; owner dahi doğrudan gönderim/alıcı seçimi yapamaz. Tenant/şube/alıcı imzalı ingress kaydından türetilir. Karar bildirimi owner onayıyla aynı transaction içinde yazılır; tekrarlar unique(request_id,event) ile sınırlanır. İşçi satır kilidiyle tek claim alır. Belirsiz veya yarım kalmış gönderim otomatik yeniden kuyruğa alınmaz. Dispatch endpoint ayrı, en az 32 karakterlik sunucu bearer secret ve kapalı başlayan gönderim bayrağı gerektirir. Teslim webhook'u ve müşteri teyidini saklayan sohbet motoru canlı kullanım öncesi eksiktir.
+
+## WhatsApp sohbeti — 011
+
+Sohbet anahtarı kanala ve inbox göndericisine bağlıdır. Katalog/saat/claim/commit RPC’leri service_role ile sınırlıdır. State JSON boyutu, metin boyutu, müşteri başına günlük işleme sınırı ve 30 dakika taslak süresi uygulanır. Commit, lease token'ı ve sürümü doğrular; son özet kodunu gerçek inbox mesajıyla karşılaştırmadan talep oluşturmaz. Geç gelen mesaj eski adıma döndüremez. Kanal otomasyonu ayrıca ve varsayılan kapalıdır; güvenilir operatörün açma işlemi geçmiş bekleyen mesajları dışlar. Taslak iptali kesinleşmiş randevuları değiştirmez. Mesajlar hiçbir kod/komut olarak çalıştırılmaz; ilk sürüm LLM kullanmaz.
